@@ -1,16 +1,10 @@
 <div align="center">
 
-```
-  ___  _     _   _  ___  ___  ___     ___  ___  ___  _  _  _____
- / _ \| |   | | | |/ _ \| __|| __|   |   \/ __|| __|| \| ||_   _|
-| (_) | |__ | |_| | (_) | |  | _|    | - |(__ || _| |    |  | |
- \__,_|____|  \___/ \___/|___|___|   |___/\___||___||_|\_|  |_|
+# 🎙️ AI Voice Agent
 
-              A I   V O I C E   A G E N T
-        100% Local  ·  No Cloud  ·  Hinglish Ready
-```
+### Hostel Operations Assistant &nbsp;·&nbsp; 100% Local &nbsp;·&nbsp; No Cloud
 
-**Talk to your hostel. In English. In Hinglish. At 2 AM.**
+> **Talk to your hostel in English or Hinglish — report issues, skip meals, ask anything. At 2 AM. No internet needed.**
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
@@ -613,7 +607,7 @@ Every voice turn prints timing to the server console:
 
 <div align="center">
 
-**Built for Kaveri Block PG & Hostel, Sector 14, Gurugram**
+**Built for PG & Hostel students*
 
 Warden: Mr. Sharma · +91-98765-43210
 
