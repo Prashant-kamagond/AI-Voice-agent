@@ -1,13 +1,13 @@
 <div align="center">
 
 ```
-██╗  ██╗ █████╗ ██╗   ██╗███████╗██████╗ ██╗
-██║ ██╔╝██╔══██╗██║   ██║██╔════╝██╔══██╗██║
-█████╔╝ ███████║██║   ██║█████╗  ██████╔╝██║
-██╔═██╗ ██╔══██║╚██╗ ██╔╝██╔══╝  ██╔══██╗██║
-██║  ██╗██║  ██║ ╚████╔╝ ███████╗██║  ██║██║
-╚═╝  ╚═╝╚═╝  ╚═╝  ╚═══╝  ╚══════╝╚═╝  ╚═╝╚═╝
-        Hostel Voice Agent  •  100% Local  •  No Cloud
+  ___  _     _   _  ___  ___  ___     ___  ___  ___  _  _  _____
+ / _ \| |   | | | |/ _ \| __|| __|   |   \/ __|| __|| \| ||_   _|
+| (_) | |__ | |_| | (_) | |  | _|    | - |(__ || _| |    |  | |
+ \__,_|____|  \___/ \___/|___|___|   |___/\___||___||_|\_|  |_|
+
+              A I   V O I C E   A G E N T
+        100% Local  ·  No Cloud  ·  Hinglish Ready
 ```
 
 **Talk to your hostel. In English. In Hinglish. At 2 AM.**
@@ -25,7 +25,7 @@
 
 ## What Is This?
 
-**Kaveri** is a fully offline voice assistant for hostels and PGs. Students speak to it — in English, Hinglish, or a mix — and it:
+**AI Voice Agent** is a fully offline voice assistant for hostels and PGs. Students speak to it — in English, Hinglish, or a mix — and it:
 
 - Logs maintenance complaints (geyser broken, Wi-Fi down, sparks in socket)
 - Detects duplicate complaints and merges them instead of creating noise
@@ -53,7 +53,7 @@
 │  "Bhaiya room 304 ka geyser     │  │      yesterday · MEDIUM    │  │
 │   kal se kharab hai"            │  └────────────────────────────┘  │
 │                                 │                                  │
-│  KAVERI replied:                │  ┌──── MEAL SKIPS TODAY ──────┐  │
+│  AGENT replied:                 │  ┌──── MEAL SKIPS TODAY ──────┐  │
 │  "Your geyser complaint for     │  │ Rahul · Room 202 · Dinner  │  │
 │   room 304 has been logged.     │  │ Priya · Room 105 · Lunch   │  │
 │   This is the 3rd report."      │  └────────────────────────────┘  │
@@ -157,7 +157,7 @@ ollama pull qwen2.5:7b
 
 <br>
 
-| You say | KAVERI does |
+| You say | Agent does |
 |---------|-------------|
 | `"Bhaiya geyser kharab hai"` | Asks for room number — never logs without it |
 | `"Room 304"` | Checks DB → logs ticket → confirms in 1 sentence |
@@ -172,7 +172,7 @@ ollama pull qwen2.5:7b
 
 <br>
 
-| You say | KAVERI does |
+| You say | Agent does |
 |---------|-------------|
 | `"Aaj dinner mein kya hai?"` | Answers from hostel_info.json — no DB call needed |
 | `"Lunch skip karna hai, Rahul Room 202"` | Calls `log_meal_skip` → confirms in 1 sentence |
@@ -185,7 +185,7 @@ ollama pull qwen2.5:7b
 
 <br>
 
-| You say | KAVERI does |
+| You say | Agent does |
 |---------|-------------|
 | `"Gas smell aa raha hai"` | CRITICAL — instructs: open windows, don't flip switches, call 101 |
 | `"Room mein flooding ho rahi hai"` | CRITICAL — instructs: close water valve, move valuables, call warden |
@@ -200,7 +200,7 @@ ollama pull qwen2.5:7b
 
 <br>
 
-| You say | KAVERI does |
+| You say | Agent does |
 |---------|-------------|
 | `"Gate close kab hota hai?"` | 11:00 PM — answered directly |
 | `"Visitor hours kya hain?"` | 10:00 AM – 8:00 PM |
@@ -382,7 +382,7 @@ voice_agent/
 
 ```
 ╔══════════════════════════════════════════════════════════════╗
-║           Kaveri Voice Agent — Pipeline Tests                ║
+║              AI Voice Agent — Pipeline Tests                 ║
 ╠══════════════════════════════════════════════════════════════╣
 ║                                                              ║
 ║  Test 1 — Ollama + Model                                     ║
