@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaveri Hostel Voice Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    * { font-family: 'Inter', sans-serif; }
+
+    .mic-btn {
+      transition: all 0.2s ease;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.5);
+    }
+    .mic-btn.recording {
+      animation: pulse-ring 1.2s cubic-bezier(0.455,0.03,0.515,0.955) infinite;
+      background: #dc2626 !important;
+    }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0   rgba(220,38,38,0.6); }
+      70%  { box-shadow: 0 0 0 20px rgba(220,38,38,0);   }
+      100% { box-shadow: 0 0 0 0   rgba(220,38,38,0);    }
+    }
+
+    .badge-critical { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+    .badge-medium   { background:#fef9c3; color:#854d0e; border:1px solid #fde047; }
+    .badge-low      { background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
+
+    .msg-student { background:#f0fdf4; border-left:3px solid #22c55e; }
+    .msg-agent   { background:#eff6ff; border-left:3px solid #3b82f6; }
+
+    ::-webkit-scrollbar { width:5px; }
+    ::-webkit-scrollbar-track { background:#f1f5f9; }
+    ::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:9999px; }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen">
+
+<!-- Header -->
+<header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm">
+  <div class="flex items-center gap-3">
+    <div class="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold text-lg">K</div>
+    <div>
+      <h1 class="font-semibold text-slate-800 leading-tight">Kaveri Block PG &amp; Hostel</h1>
+      <p class="text-xs text-slate-500">Voice Operations Assistant &mdash; Warden: Mr. Sharma</p>
+    </div>
+  </div>
+  <div id="status-dot" class="flex items-center gap-2 text-sm text-slate-500">
+    <span class="w-2 h-2 rounded-full bg-green-500 inline-block"></span> System Online
+  </div>
+</header>
+
+<!-- Main Split -->
+<main class="flex h-[calc(100vh-57px)] overflow-hidden">
+
+  <!-- ===== LEFT: Student Voice Call Panel ===== -->
+  <section class="w-[42%] min-w-[340px] flex flex-col bg-white border-r border-slate-200">
+
+    <!-- Call controls -->
+    <div class="flex flex-col items-center gap-4 py-8 px-6 bg-gradient-to-b from-indigo-50 to-white border-b border-slate-200">
+      <p class="text-xs font-semibold text-indigo-500 uppercase tracking-widest">Student Voice Call</p>
+
+      <!-- Mic Button -->
+      <button id="mic-btn"
+        class="mic-btn w-24 h-24 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-lg hover:bg-indigo-700 active:scale-95 select-none cursor-pointer"
+        title="Hold or Click to Record">
+        <svg id="mic-icon" xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+        </svg>
+      </button>
+
+      <div id="rec-label" class="text-sm font-medium text-slate-500">Click to start recording</div>
+
+      <!-- Mic device selector + test -->
+      <div class="flex flex-col gap-2 w-full max-w-xs">
+        <select id="mic-select"
+          class="border border-slate-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white text-slate-700">
+          <option value="">Loading microphones…</option>
+        </select>
+        <div class="flex items-center gap-2">
+          <button id="test-btn"
+            class="bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded px-3 py-1 font-medium transition text-slate-600 text-xs">
+            Test Mic (3s)
+          </button>
+          <audio id="test-audio" controls class="hidden h-7 flex-1"></audio>
+        </div>
+      </div>
+
+      <!-- Session ID -->
+      <div class="flex items-center gap-2 w-full max-w-xs">
+        <label class="text-xs text-slate-500 whitespace-nowrap">Session ID</label>
+        <input id="session-id" type="text" value="room-guest"
+          class="flex-1 border border-slate-300 rounded px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+        <button onclick="resetChat()"
+          class="text-xs bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded px-3 py-1 font-medium transition">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Transcript -->
+    <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-3" id="transcript">
+      <div class="text-center text-xs text-slate-400 mt-4">
+        Say something to begin — try "Mera geyser kharab hai, room 304" or "Aaj lunch skip karna hai"
+      </div>
+    </div>
+
+    <!-- Tool event log -->
+    <div id="tool-log-bar" class="hidden border-t border-slate-100 bg-slate-50 px-4 py-2">
+      <p class="text-xs font-semibold text-slate-400 mb-1">System Actions</p>
+      <div id="tool-log" class="text-xs text-slate-600 space-y-0.5 max-h-28 overflow-y-auto"></div>
+    </div>
+
+    <!-- Hidden audio player -->
+    <audio id="agent-audio" class="hidden"></audio>
+  </section>
+
+  <!-- ===== RIGHT: Warden Operations Board ===== -->
+  <section class="flex-1 flex flex-col bg-slate-50 overflow-hidden">
+
+    <div class="px-6 py-4 border-b border-slate-200 bg-white flex items-center justify-between">
+      <h2 class="font-semibold text-slate-700">Live Operations Board</h2>
+      <span id="last-refresh" class="text-xs text-slate-400">Auto-refreshes every 3s</span>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-3 gap-4" id="kpi-cards">
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <p class="text-xs text-slate-500 font-medium">Open Tickets</p>
+          <p id="kpi-open" class="text-3xl font-bold text-slate-800 mt-1">—</p>
+        </div>
+        <div class="bg-white rounded-xl border border-red-200 shadow-sm p-4">
+          <p class="text-xs text-red-500 font-medium">Critical Alerts</p>
+          <p id="kpi-critical" class="text-3xl font-bold text-red-600 mt-1">—</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+          <p class="text-xs text-slate-500 font-medium">Meal Skips Today</p>
+          <div id="kpi-skips" class="mt-1 flex gap-2 text-xs flex-wrap">
+            <span class="bg-amber-50 text-amber-700 border border-amber-200 rounded px-2 py-0.5">B: —</span>
+            <span class="bg-sky-50 text-sky-700 border border-sky-200 rounded px-2 py-0.5">L: —</span>
+            <span class="bg-purple-50 text-purple-700 border border-purple-200 rounded px-2 py-0.5">D: —</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maintenance Tickets Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-semibold text-slate-700 text-sm">Maintenance Tickets</h3>
+          <span id="ticket-count" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="overflow-auto max-h-72">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase sticky top-0 z-10">
+              <tr>
+                <th class="px-4 py-2 text-left">#</th>
+                <th class="px-4 py-2 text-left">Room</th>
+                <th class="px-4 py-2 text-left">Category</th>
+                <th class="px-4 py-2 text-left">Urgency</th>
+                <th class="px-4 py-2 text-left">Summary</th>
+                <th class="px-4 py-2 text-left">Status</th>
+                <th class="px-4 py-2 text-left">Logged</th>
+              </tr>
+            </thead>
+            <tbody id="ticket-tbody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="7" class="text-center py-8 text-slate-400 text-xs">No tickets yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Meal Skips Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="font-semibold text-slate-700 text-sm">Mess Meal Skips</h3>
+          <span id="skip-count" class="text-xs text-slate-400"></span>
+        </div>
+        <div class="overflow-auto max-h-56">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase sticky top-0 z-10">
+              <tr>
+                <th class="px-4 py-2 text-left">Student</th>
+                <th class="px-4 py-2 text-left">Room</th>
+                <th class="px-4 py-2 text-left">Meal</th>
+                <th class="px-4 py-2 text-left">Date</th>
+                <th class="px-4 py-2 text-left">Logged At</th>
+              </tr>
+            </thead>
+            <tbody id="skip-tbody" class="divide-y divide-slate-100 text-slate-700">
+              <tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs">No meal skips yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /overflow scroll -->
+  </section>
+
+</main>
+
+<script>
+// ---- State ----
+let mediaRecorder = null;
+let audioChunks = [];
+let isRecording = false;
+const sessionIdInput = document.getElementById('session-id');
+
+// ---- Populate mic device dropdown ----
+async function loadMicDevices() {
+  // Request permission first so labels are visible
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch(_) {}
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const mics = devices.filter(d => d.kind === 'audioinput');
+  const sel = document.getElementById('mic-select');
+  sel.innerHTML = mics.map((d, i) =>
+    `<option value="${d.deviceId}">${d.label || 'Microphone ' + (i + 1)}</option>`
+  ).join('');
+}
+loadMicDevices();
+
+function getAudioConstraints() {
+  const deviceId = document.getElementById('mic-select').value;
+  return {
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+  };
+}
+
+// ---- Mic self-test (3s record → local playback) ----
+document.getElementById('test-btn').addEventListener('click', async () => {
+  const btn = document.getElementById('test-btn');
+  const player = document.getElementById('test-audio');
+  btn.textContent = 'Recording 3s…';
+  btn.disabled = true;
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: getAudioConstraints() });
+    const chunks = [];
+    const mr = new MediaRecorder(stream);
+    mr.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(chunks, { type: 'audio/webm' });
+      player.src = URL.createObjectURL(blob);
+      player.classList.remove('hidden');
+      player.play();
+      btn.textContent = 'Test Mic (3s)';
+      btn.disabled = false;
+    };
+    mr.start();
+    setTimeout(() => mr.stop(), 3000);
+  } catch (e) {
+    btn.textContent = 'Error: ' + e.message;
+    btn.disabled = false;
+  }
+});
+
+// ---- Mic button toggle ----
+const micBtn = document.getElementById('mic-btn');
+const recLabel = document.getElementById('rec-label');
+
+micBtn.addEventListener('click', async () => {
+  if (!isRecording) await startRecording();
+  else stopRecording();
+});
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: getAudioConstraints() });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      await sendAudio(blob);
+    };
+    mediaRecorder.start();
+    isRecording = true;
+    micBtn.classList.add('recording');
+    recLabel.textContent = 'Recording… click again to stop';
+    recLabel.classList.add('text-red-500');
+    recLabel.classList.remove('text-slate-500');
+  } catch (err) {
+    alert('Microphone access denied: ' + err.message);
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  isRecording = false;
+  micBtn.classList.remove('recording');
+  recLabel.textContent = 'Processing…';
+  recLabel.classList.remove('text-red-500');
+  recLabel.classList.add('text-slate-500');
+}
+
+// ---- Send audio to backend ----
+async function sendAudio(blob) {
+  const formData = new FormData();
+  formData.append('audio', blob, 'recording.webm');
+  formData.append('session_id', sessionIdInput.value.trim() || 'default');
+
+  try {
+    const res = await fetch('/api/voice-turn', { method: 'POST', body: formData });
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    const data = await res.json();
+
+    if (data.error === 'no_speech') {
+      recLabel.textContent = 'No speech detected — please try again';
+      setTimeout(() => { recLabel.textContent = 'Click to start recording'; }, 3000);
+      return;
+    }
+
+    appendMessage('student', data.user_text);
+    appendMessage('agent', data.agent_text);
+
+    if (data.tool_events && data.tool_events.length > 0) {
+      showToolEvents(data.tool_events);
+    }
+
+    if (data.audio_url) {
+      const player = document.getElementById('agent-audio');
+      player.src = data.audio_url;
+      player.play();
+    }
+
+    refreshBoard();
+  } catch (err) {
+    appendMessage('agent', '⚠ Error: ' + err.message);
+  } finally {
+    recLabel.textContent = 'Click to start recording';
+  }
+}
+
+// ---- Transcript helpers ----
+function appendMessage(role, text) {
+  const container = document.getElementById('transcript');
+  const isFirst = container.querySelector('.text-center');
+  if (isFirst) isFirst.remove();
+
+  const div = document.createElement('div');
+  div.className = `rounded-lg px-4 py-3 text-sm ${role === 'student' ? 'msg-student' : 'msg-agent'}`;
+  div.innerHTML = `<span class="font-semibold text-xs uppercase tracking-wide ${role === 'student' ? 'text-green-600' : 'text-blue-600'}">${role === 'student' ? 'You' : 'KAVERI'}</span><p class="mt-1 text-slate-700 leading-relaxed">${escHtml(text)}</p>`;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showToolEvents(events) {
+  const bar = document.getElementById('tool-log-bar');
+  const log = document.getElementById('tool-log');
+  bar.classList.remove('hidden');
+  events.forEach(ev => {
+    const p = document.createElement('p');
+    p.textContent = `⚙ ${ev.tool}(${JSON.stringify(ev.args)}) → ${ev.result.substring(0, 120)}`;
+    log.prepend(p);
+  });
+}
+
+// ---- Reset chat ----
+async function resetChat() {
+  const formData = new FormData();
+  formData.append('session_id', sessionIdInput.value.trim() || 'default');
+  await fetch('/api/reset-chat', { method: 'POST', body: formData });
+  document.getElementById('transcript').innerHTML = `
+    <div class="text-center text-xs text-slate-400 mt-4">Conversation reset. Say something to begin.</div>`;
+  document.getElementById('tool-log').innerHTML = '';
+  document.getElementById('tool-log-bar').classList.add('hidden');
+}
+
+// ---- Dashboard board ----
+async function refreshBoard() {
+  try {
+    const res = await fetch('/api/state');
+    const data = await res.json();
+
+    // KPIs
+    document.getElementById('kpi-open').textContent = data.stats.open_tickets;
+    const critEl = document.getElementById('kpi-critical');
+    critEl.textContent = data.stats.critical_alerts;
+    critEl.className = `text-3xl font-bold mt-1 ${data.stats.critical_alerts > 0 ? 'text-red-600' : 'text-slate-800'}`;
+
+    const sc = data.meal_skip_counts;
+    document.getElementById('kpi-skips').innerHTML = `
+      <span class="bg-amber-50 text-amber-700 border border-amber-200 rounded px-2 py-0.5">B: ${sc.Breakfast}</span>
+      <span class="bg-sky-50 text-sky-700 border border-sky-200 rounded px-2 py-0.5">L: ${sc.Lunch}</span>
+      <span class="bg-purple-50 text-purple-700 border border-purple-200 rounded px-2 py-0.5">D: ${sc.Dinner}</span>`;
+
+    // Tickets table
+    const tbody = document.getElementById('ticket-tbody');
+    document.getElementById('ticket-count').textContent = `${data.tickets.length} total`;
+    if (data.tickets.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-8 text-slate-400 text-xs">No tickets yet</td></tr>';
+    } else {
+      tbody.innerHTML = data.tickets.map(t => {
+        const badgeCls = t.urgency === 'CRITICAL' ? 'badge-critical' : t.urgency === 'MEDIUM' ? 'badge-medium' : 'badge-low';
+        const dupPill = t.report_count > 1 ? `<span class="ml-1 text-xs bg-orange-100 text-orange-700 border border-orange-200 rounded px-1.5">×${t.report_count}</span>` : '';
+        const statusCls = t.status === 'OPEN' ? 'text-green-600' : 'text-slate-400';
+        return `<tr class="${t.urgency === 'CRITICAL' ? 'bg-red-50' : ''}">
+          <td class="px-4 py-2.5 text-slate-400 text-xs">#${t.id}</td>
+          <td class="px-4 py-2.5 font-medium">${escHtml(t.room_number)}</td>
+          <td class="px-4 py-2.5">${escHtml(t.category)}</td>
+          <td class="px-4 py-2.5"><span class="text-xs font-semibold px-2 py-0.5 rounded-full ${badgeCls}">${t.urgency}</span>${dupPill}</td>
+          <td class="px-4 py-2.5 text-slate-600 max-w-xs truncate" title="${escHtml(t.summary)}">${escHtml(t.summary)}</td>
+          <td class="px-4 py-2.5 text-xs font-semibold ${statusCls}">${t.status}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-400">${t.created_at}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Meal skips table
+    const stbody = document.getElementById('skip-tbody');
+    document.getElementById('skip-count').textContent = `${data.meal_skips.length} total`;
+    if (data.meal_skips.length === 0) {
+      stbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400 text-xs">No meal skips yet</td></tr>';
+    } else {
+      const mealColor = { Breakfast: 'bg-amber-50 text-amber-700', Lunch: 'bg-sky-50 text-sky-700', Dinner: 'bg-purple-50 text-purple-700' };
+      stbody.innerHTML = data.meal_skips.map(s => {
+        const cls = mealColor[s.meal_type] || 'bg-slate-100 text-slate-600';
+        return `<tr>
+          <td class="px-4 py-2.5 font-medium">${escHtml(s.student_name)}</td>
+          <td class="px-4 py-2.5">${escHtml(s.room_number)}</td>
+          <td class="px-4 py-2.5"><span class="text-xs px-2 py-0.5 rounded-full ${cls}">${escHtml(s.meal_type)}</span></td>
+          <td class="px-4 py-2.5 text-xs text-slate-500">${s.date}</td>
+          <td class="px-4 py-2.5 text-xs text-slate-400">${s.created_at}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('last-refresh').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch (e) {
+    console.error('Board refresh failed:', e);
+  }
+}
+
+function escHtml(str) {
+  return String(str ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Auto-poll every 3 seconds
+refreshBoard();
+setInterval(refreshBoard, 3000);
+</script>
+</body>
+</html>

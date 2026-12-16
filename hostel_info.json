@@ -1,0 +1,38 @@
+{
+  "hostel_name": "Kaveri Block PG & Hostel",
+  "warden": "Mr. Sharma",
+  "warden_contact": "+91-98765-43210",
+  "location": "Kaveri Block, Sector 14, Gurugram",
+  "timings": {
+    "gates_open": "06:00 AM",
+    "gates_close": "11:00 PM",
+    "late_entry_cutoff": "11:30 PM",
+    "visitor_hours": "10:00 AM - 8:00 PM",
+    "laundry": "Monday, Wednesday, Saturday (8 AM - 6 PM)",
+    "warden_office": "9:00 AM - 6:00 PM (Mon-Sat)"
+  },
+  "mess_timings": {
+    "breakfast": "7:30 AM - 9:30 AM",
+    "lunch": "12:30 PM - 2:30 PM",
+    "snacks": "5:00 PM - 6:00 PM",
+    "dinner": "7:30 PM - 9:30 PM"
+  },
+  "todays_menu": {
+    "breakfast": "Poha with sev, Boiled eggs, Bread butter, Chai / Coffee",
+    "lunch": "Dal tadka, Jeera rice, Aloo gobhi sabzi, Roti, Salad, Buttermilk",
+    "snacks": "Samosa, Green chutney, Chai",
+    "dinner": "Rajma masala, Steamed rice, Paneer butter masala, Roti, Kheer"
+  },
+  "emergency_safety_protocol": {
+    "electrical_sparks": "CRITICAL - Immediately turn off the main electricity switch in your room, do NOT touch the appliance, and report to warden Mr. Sharma right away.",
+    "flooding": "CRITICAL - Turn off the main water valve in your bathroom, move valuables to higher ground, and call warden immediately.",
+    "gas_leak": "CRITICAL - Do NOT turn any switches on or off, open all windows immediately, leave the room, and call warden Mr. Sharma and dial 101 (fire emergency).",
+    "fire": "CRITICAL - Activate fire alarm, leave via stairs (never lift), meet at assembly point near Gate 2, call 101."
+  },
+  "maintenance_categories": ["Electrical", "Plumbing", "Wi-Fi", "Housekeeping"],
+  "urgency_levels": {
+    "CRITICAL": "Immediate safety risk - fire, flooding, gas leak, electrical sparks",
+    "MEDIUM": "Significant inconvenience - non-working geyser, clogged drain, no Wi-Fi",
+    "LOW": "Minor issue - cleaning request, flickering bulb, slow drain"
+  }
+}
